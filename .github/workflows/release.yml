@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Harden and check out with Zuke
-        uses: zuke-build/zuke@b2d0b02b0613505f06e125a600ec6cea4ca8fc7b # v1.0.10
+        uses: zuke-build/zuke@f141aa93020940f65349f87a96bab93b44cab160 # v1.0.12
         with:
           egress-policy: audit
           persist-credentials: "false"
