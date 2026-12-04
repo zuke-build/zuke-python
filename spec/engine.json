@@ -1,5 +1,5 @@
 {
-  "tag": "cli-v2.13.0",
+  "tag": "cli-v2.13.1",
   "engine": "1.8.0",
   "versions": {
     "deno": "1.7.0",
@@ -28,7 +28,7 @@
     "biome": "1.1.0",
     "knip": "1.1.0",
     "dpdm": "1.1.0",
-    "jsr": "1.0.2",
+    "jsr": "1.0.3",
     "vite": "1.1.0",
     "storybook": "1.0.0",
     "redocly": "1.0.0",
@@ -59,7 +59,7 @@
     "gemini": "1.1.2",
     "terraform": "1.0.1",
     "tofu": "1.0.1",
-    "release-please": "1.0.3",
+    "release-please": "1.0.4",
     "security": "1.0.1",
     "ai": "2.15.0",
     "qr": "1.2.0",
