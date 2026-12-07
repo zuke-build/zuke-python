@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.8.0](https://github.com/zuke-build/zuke-python/compare/zuke-v1.7.0...zuke-v1.8.0) (2026-12-07)
+
+
+### Features
+
+* run the AI reviewers on the Claude Code subscription ([#98](https://github.com/zuke-build/zuke-python/issues/98)) ([257886c](https://github.com/zuke-build/zuke-python/commit/257886cf276b9a5b321ba884297e7bbe8374d40f))
+* sync with the engine at cli-v2.14.2 ([#95](https://github.com/zuke-build/zuke-python/issues/95)) ([e76d5c1](https://github.com/zuke-build/zuke-python/commit/e76d5c13addecb20b4dfd45b9a2c027dd4a97735))
+* sync with the engine at cli-v2.14.3 ([#100](https://github.com/zuke-build/zuke-python/issues/100)) ([fbe2235](https://github.com/zuke-build/zuke-python/commit/fbe2235b57be56a3cc1450efa52fdf926d089244))
+
 ## [1.7.0](https://github.com/zuke-build/zuke-python/compare/zuke-v1.6.0...zuke-v1.7.0) (2026-12-05)
 
 
