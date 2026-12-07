@@ -33,7 +33,8 @@ repository.
   stderr go to the engine as log lines, so a stray `print` cannot corrupt the
   protocol. The worker ignores SIGINT; the engine drives shutdown.
 - **The protocol is defined in the engine repository**, with its conformance
-  transcripts. A protocol change lands in the engine first; the SDK change that
+  transcripts. This repository pins the engine release it was tested against.
+  A protocol change lands in the engine first; the SDK change that
   uses it pins the engine version that carries it.
 - **Tool facades are generated**, by `src/zuke/_generate.py` from the engine's
   tool spec vendored under `spec/`, never hand-written. A new wrapper, or a
@@ -48,7 +49,7 @@ repository.
 - **Toolchain:** uv for environments and the lock, ruff for formatting and
   linting, pyright in strict mode, pytest with coverage and pytest-asyncio.
 - **No Deno, anywhere.** The `./zuke` launchers download the pinned `zuke`
-  binary, which carries the engine and every wrapper. A Python build never
+  binary, checksum-verified, which carries the engine and every wrapper. A Python build never
   reaches into another language's stack.
 - **The version lives in one place:** `__version__` in `src/zuke/__init__.py`.
   `pyproject.toml` declares it dynamic, so `uv.lock` records no version.
@@ -127,7 +128,7 @@ Name every test module `test_*.py`; pytest discovers nothing else.
 | Tests / type-check          | `./zuke test` / `./zuke check`                          |
 | Format / check / lint       | `./zuke fmt` / `./zuke fmt_check` / `./zuke lint`       |
 | List the targets            | `./zuke --list`                                         |
-| Regenerate the CI workflows | `./zuke generate-ci` (`--check` verifies it is current) |
+| Regenerate the CI workflows | `./zuke generate-ci` (`--check` verifies they are current) |
 
 The rest (vendoring, facades, publishing, the engine sync, the API reference)
 is listed in [`MAINTAINING.md`](./MAINTAINING.md#commands).

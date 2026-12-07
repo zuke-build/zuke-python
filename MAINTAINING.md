@@ -117,6 +117,6 @@ one comment per run, each finding under a short id.
 - Quote the id when you answer or fix a finding. A maintainer's reply quoting
   an id is weighed as a rebuttal on the next run.
 - The reviewers run on a push, so a reply with no push is read by nobody until
-  the next run: post a comment whose whole text is `@zuke-build review` to
-  start one.
+  the next run: post a comment starting with `@zuke-build review` to start
+  one.
 - `@zuke-build accept <id> <reason>` records a finding as intended.
