@@ -158,6 +158,10 @@ src/zuke/tools/           # generated facades, one module per engine wrapper
 spec/                     # the engine's tool spec and wrapper versions, vendored at a tag
 tests/                    # pytest suite; protocol/ replays the vendored conformance cases
 .github/workflows/        # ci, ai-review, release, sync — all generated from build.py
+.github/ISSUE_TEMPLATE/   # the issue templates every change starts from
+.release-please-*.json    # release-please config and manifest (see MAINTAINING.md)
+AGENTS.md, CLAUDE.md      # the rules (this file) and the pointer to it
+MAINTAINING.md            # release, engine sync, vendoring and review mechanics
 ```
 
 ## Good open-source practices to follow
