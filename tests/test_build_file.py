@@ -342,7 +342,8 @@ async def test_review_base_fetches_main_and_the_review_calls_the_reviewers(
     async with served(Zuke()) as peer:
         peer.on("tool.call", tool_call)
         peer.on("log", log)
-        await peer.request("build.configure", {"parameters": {"openai_key": "sk"}})
+        parameters = {"claude_code_token": "sk-ant-oat", "openai_key": "sk"}
+        await peer.request("build.configure", {"parameters": parameters})
         for target in ("review_base", "review", "review_preflight"):
             params = {"target": target, "runId": "r1", "dryRun": False}
             ran = peer.request("target.run", params)
@@ -370,8 +371,10 @@ async def test_review_base_fetches_main_and_the_review_calls_the_reviewers(
     names = [call[0] for call in setters if is_list(call)]
     assert names == [
         "provider",
-        "model",
+        "effort",
+        "fallback",
         "skipIfKeyMissing",
+        "withholdEnv",
         "apiKey",
         "comment",
         "diff",
@@ -383,10 +386,26 @@ async def test_review_base_fetches_main_and_the_review_calls_the_reviewers(
         "onError",
         "fileContext",
     ]
-    assert setters[1] == ["model", ["gpt-6.1-sol"]]
-    assert setters[3] == ["apiKey", ["sk"]]
-    assert setters[5] == ["diff", [{"configure": [["base", ["origin/main"]]]}]]
-    assert setters[10] == ["failWhen", [{"configure": [["scoreAbove", [5]]]}]]
+    assert setters[0] == ["provider", ["claude-code"]]
+    assert setters[2] == [
+        "fallback",
+        [
+            {
+                "configure": [
+                    ["provider", ["openai"]],
+                    ["model", ["gpt-6.1-sol"]],
+                    ["apiKey", ["sk"]],
+                ]
+            }
+        ],
+    ]
+    assert setters[4] == [
+        "withholdEnv",
+        ["OPENAI_API_KEY", "GITHUB_TOKEN", "ZUKE_BUILD_APP_ID", "ZUKE_BUILD_APP_KEY"],
+    ]
+    assert setters[5] == ["apiKey", ["sk-ant-oat"]]
+    assert setters[7] == ["diff", [{"configure": [["base", ["origin/main"]]]}]]
+    assert setters[12] == ["failWhen", [{"configure": [["scoreAbove", [5]]]}]]
 
 
 async def test_the_review_leaves_the_key_out_when_the_parameter_is_unset() -> None:
@@ -407,6 +426,35 @@ async def test_the_review_leaves_the_key_out_when_the_parameter_is_unset() -> No
     setters = security[1][0]["configure"]
     assert is_list(setters)
     assert "apiKey" not in [call[0] for call in setters if is_list(call)]
+    fallback = setters[2]
+    assert fallback == [
+        "fallback",
+        [{"configure": [["provider", ["openai"]], ["model", ["gpt-6.1-sol"]]]}],
+    ]
+
+
+def test_the_review_jobs_hold_both_keys_and_may_reach_both_providers() -> None:
+    pipeline = Zuke.ai_review.manifest()["pipeline"]
+    assert is_record(pipeline)
+    jobs = pipeline["jobs"]
+    assert is_list(jobs)
+    for job in jobs:
+        assert is_record(job)
+        harden = job.get("harden", pipeline.get("harden"))
+        assert is_record(harden) and is_list(harden["allowedEndpoints"])
+        endpoints = harden["allowedEndpoints"]
+        for host in ("api.anthropic.com", "downloads.claude.ai", "api.openai.com"):
+            assert f"{host}:443" in endpoints
+        steps = job["steps"]
+        assert is_list(steps)
+        review = steps[-1]
+        assert is_record(review) and review["run"] == "./zuke review"
+        env = review["env"]
+        assert is_record(env)
+        assert (
+            env["CLAUDE_CODE_OAUTH_TOKEN"] == "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}"
+        )
+        assert env["OPENAI_API_KEY"] == "${{ secrets.OPENAI_API_KEY }}"
 
 
 async def test_the_review_posts_as_the_app_when_its_credentials_are_set() -> None:

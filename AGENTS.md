@@ -170,7 +170,7 @@ Name every test module `test_*.py`; pytest discovers nothing else.
 | Format / check formatting   | `./zuke fmt` / `./zuke fmt_check`                          |
 | Lint                        | `./zuke lint`                                              |
 | Pre-commit gate, same as CI | `./zuke ci`                                                |
-| AI review of the diff       | `./zuke review` (skipped without `OPENAI_API_KEY`)          |
+| AI review of the diff       | `./zuke review` (skipped without `CLAUDE_CODE_OAUTH_TOKEN` or `OPENAI_API_KEY`) |
 | Regenerate the CI workflow  | `./zuke generate-ci` (`--check` verifies it is current)    |
 | Vendor the conformance cases | `./zuke vendor_cases --engine-repo <checkout> --engine-tag <tag>` |
 | Vendor the tool spec        | `./zuke vendor_spec --engine-repo <checkout> --engine-tag <tag>` |
@@ -257,7 +257,9 @@ AGENTS.md                 # this file; CLAUDE.md points here
 - **Always read the reviewer comments on every PR.** The AI reviewers of the
   engine repository run here too, through `zuke.tools.ai` in `build.py`'s
   `review` target: a security review and a code-quality review post one
-  comment per run, each finding under a short id. Address or answer each
+  comment per run, each finding under a short id. They run on the Claude
+  Code subscription, the `CLAUDE_CODE_OAUTH_TOKEN` secret, with OpenAI's
+  `OPENAI_API_KEY` as the fallback. Address or answer each
   finding, quoting its id; a maintainer's reply quoting an id is weighed as a
   rebuttal on the next run, which `@zuke-build review` starts without a push,
   and `@zuke-build accept <id> <reason>` records a finding as intended.
