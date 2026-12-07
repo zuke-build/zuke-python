@@ -164,6 +164,14 @@ REVIEW_SECRETS = {
     "ZUKE_BUILD_APP_KEY": "${{ secrets.ZUKE_BUILD_APP_KEY }}",
 }
 """What a review step holds: the providers' keys, and the tokens to post with."""
+CLI_WITHHELD = tuple(
+    name for name in REVIEW_SECRETS if name != "CLAUDE_CODE_OAUTH_TOKEN"
+)
+"""What the Claude Code CLI is not handed: every review secret but its own token.
+
+Derived from ``REVIEW_SECRETS``, so a secret added to the review step is kept
+from the CLI without a second list to remember.
+"""
 COMMAND_ENV = {
     "GITHUB_TOKEN": "${{ secrets.GITHUB_TOKEN }}",
     "ZUKE_REVIEW_PR": "${{ github.event.issue.number }}",
@@ -306,10 +314,11 @@ def reviewer(s: Reviewer, token: str | None) -> Reviewer:
     with the ``claude_code_token`` parameter, and falls back to OpenAI when the
     subscription cannot: its token is missing, or its call fails. Without
     either key the review is skipped and says so, as on a local run. The CLI
-    is handed the subscription token alone. The engine blanks the runner's
-    tokens itself. The fallback's key is named here, because a key the SDK
-    passes by value names no variable. So are the ``zuke-build`` App's
-    credentials, which the step holds only to mint the token it posts with.
+    is handed the subscription token alone: every other secret the step holds
+    is withheld, ``CLI_WITHHELD``. That covers the fallback's key, which the
+    SDK passes by value and so names no variable the engine could withhold on
+    its own. It also covers the ``zuke-build`` App's credentials, which the step
+    holds only to mint the token it posts with.
     Comments are appended, so
     earlier assessments and their finding ids stay on the thread, and a
     maintainer contests a finding by replying with its id quoted. They post
@@ -321,7 +330,7 @@ def reviewer(s: Reviewer, token: str | None) -> Reviewer:
         .effort("high")
         .fallback(openai_fallback)
         .skip_if_key_missing()
-        .withhold_env("OPENAI_API_KEY", "ZUKE_BUILD_APP_ID", "ZUKE_BUILD_APP_KEY")
+        .withhold_env(*CLI_WITHHELD)
     )
     if key is not None:
         s = s.api_key(key)
