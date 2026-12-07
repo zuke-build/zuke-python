@@ -242,7 +242,8 @@ engine's tool spec, vendored under `spec/`, and `facades_check` fails the gate
 when they drift. The engine and every wrapper run from the `zuke` binary the
 launchers pin, checksum-verified. The same AI reviewers
 the main repository runs review this repository's pull requests, from
-`build.py`'s `review` target through `zuke.tools.ai`: the SDK's build is
+`build.py`'s `review` target through `zuke.tools.ai`, on the Claude Code
+subscription with OpenAI as the fallback: the SDK's build is
 reviewed by the SDK. An engine sync, `build.py`'s `sync_engine`, runs whenever
 the engine repository publishes a CLI release, which is what the binary
 carries: it vendors
