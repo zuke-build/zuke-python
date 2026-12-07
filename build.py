@@ -34,7 +34,7 @@ from zuke import (
 from zuke._generate import generate
 from zuke._guard import is_list, record, string
 from zuke._reference import reference
-from zuke.tools.ai import AiTasks, Reviewer, ReviewSettings
+from zuke.tools.ai import AiTasks, FallbackSettings, Reviewer, ReviewSettings
 from zuke.tools.gh import GhAppTokenSettings, GhTasks
 from zuke.tools.git import GitTasks
 
@@ -136,9 +136,12 @@ ENDPOINTS = [
     "release-assets.githubusercontent.com:443",
     "pypi.org:443",
     "files.pythonhosted.org:443",
+    "api.anthropic.com:443",
+    "downloads.claude.ai:443",
     "api.openai.com:443",
 ]
-"""What a job holding the review's key may reach: zuke's release, uv, GitHub, OpenAI."""
+"""What a job holding the review's keys may reach: zuke's release, uv, GitHub, the
+Claude Code CLI's download and Anthropic's API, and OpenAI for the fallback."""
 REVIEW_BASE = os.environ.get("ZUKE_REVIEW_BASE", "origin/main")
 """What the reviewers diff against; a commanded run reviews the pull request instead."""
 REVIEW_CRITERIA = (
@@ -154,12 +157,21 @@ REVIEW_CRITERIA = (
 )
 """The project-specific notes the code-quality reviewer judges by, on its rubric."""
 REVIEW_SECRETS = {
+    "CLAUDE_CODE_OAUTH_TOKEN": "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}",
     "OPENAI_API_KEY": "${{ secrets.OPENAI_API_KEY }}",
     "GITHUB_TOKEN": "${{ secrets.GITHUB_TOKEN }}",
     "ZUKE_BUILD_APP_ID": "${{ secrets.ZUKE_BUILD_APP_ID }}",
     "ZUKE_BUILD_APP_KEY": "${{ secrets.ZUKE_BUILD_APP_KEY }}",
 }
-"""What a review step holds: the provider's key, and the tokens to post with."""
+"""What a review step holds: the providers' keys, and the tokens to post with."""
+CLI_WITHHELD = tuple(
+    name for name in REVIEW_SECRETS if name != "CLAUDE_CODE_OAUTH_TOKEN"
+)
+"""What the Claude Code CLI is not handed: every review secret but its own token.
+
+Derived from ``REVIEW_SECRETS``, so a secret added to the review step is kept
+from the CLI without a second list to remember.
+"""
 COMMAND_ENV = {
     "GITHUB_TOKEN": "${{ secrets.GITHUB_TOKEN }}",
     "ZUKE_REVIEW_PR": "${{ github.event.issue.number }}",
@@ -288,17 +300,38 @@ async def facades_check(ctx: Context) -> None:
     await ctx.log("zuke.tools matches the vendored spec")
 
 
+def openai_fallback(f: FallbackSettings) -> FallbackSettings:
+    """OpenAI, which reviewed alone before, on the ``openai_key`` parameter when set."""
+    f = f.provider("openai").model("gpt-6.1-sol")
+    key = Zuke.openai_key.value
+    return f if key is None else f.api_key(key)
+
+
 def reviewer(s: Reviewer, token: str | None) -> Reviewer:
     """What both reviewers share: the provider, the diff, the depth, the discussion.
 
-    The key is the ``openai_key`` parameter when it is set; without it the
-    review is skipped and says so, as on a local run. Comments are appended,
-    so earlier assessments and their finding ids stay on the thread, and a
+    The review runs on the Claude subscription, through the Claude Code CLI,
+    with the ``claude_code_token`` parameter, and falls back to OpenAI when the
+    subscription cannot: its token is missing, or its call fails. Without
+    either key the review is skipped and says so, as on a local run. The CLI
+    is handed the subscription token alone: every other secret the step holds
+    is withheld, ``CLI_WITHHELD``. That covers the fallback's key, which the
+    SDK passes by value and so names no variable the engine could withhold on
+    its own. It also covers the ``zuke-build`` App's credentials, which the step
+    holds only to mint the token it posts with.
+    Comments are appended, so
+    earlier assessments and their finding ids stay on the thread, and a
     maintainer contests a finding by replying with its id quoted. They post
     with ``token`` when there is one, and with ``GITHUB_TOKEN`` otherwise.
     """
-    key = Zuke.openai_key.value
-    s = s.provider("openai").model("gpt-6.1-sol").skip_if_key_missing()
+    key = Zuke.claude_code_token.value
+    s = (
+        s.provider("claude-code")
+        .effort("high")
+        .fallback(openai_fallback)
+        .skip_if_key_missing()
+        .withhold_env(*CLI_WITHHELD)
+    )
     if key is not None:
         s = s.api_key(key)
     if token is not None:
@@ -751,8 +784,15 @@ class Zuke(Build):
     engine_tag = parameter("the engine tag to vendor at, such as engine-v1.1.1").flag(
         "engine-tag"
     )
+    claude_code_token = (
+        parameter(
+            "the Claude subscription token, claude setup-token, the AI review runs on"
+        )
+        .env("CLAUDE_CODE_OAUTH_TOKEN")
+        .secret()
+    )
     openai_key = (
-        parameter("the OpenAI API key the AI review runs with")
+        parameter("the OpenAI API key the AI review falls back to")
         .env("OPENAI_API_KEY")
         .secret()
     )
