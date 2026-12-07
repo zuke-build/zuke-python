@@ -306,8 +306,11 @@ def reviewer(s: Reviewer, token: str | None) -> Reviewer:
     with the ``claude_code_token`` parameter, and falls back to OpenAI when the
     subscription cannot: its token is missing, or its call fails. Without
     either key the review is skipped and says so, as on a local run. The CLI
-    is not handed the ``zuke-build`` App's credentials, which the review step
-    holds only to mint the token it posts with. Comments are appended, so
+    is handed the subscription token alone. The engine blanks the runner's
+    tokens itself. The fallback's key is named here, because a key the SDK
+    passes by value names no variable. So are the ``zuke-build`` App's
+    credentials, which the step holds only to mint the token it posts with.
+    Comments are appended, so
     earlier assessments and their finding ids stay on the thread, and a
     maintainer contests a finding by replying with its id quoted. They post
     with ``token`` when there is one, and with ``GITHUB_TOKEN`` otherwise.
@@ -318,7 +321,7 @@ def reviewer(s: Reviewer, token: str | None) -> Reviewer:
         .effort("high")
         .fallback(openai_fallback)
         .skip_if_key_missing()
-        .withhold_env("ZUKE_BUILD_APP_ID", "ZUKE_BUILD_APP_KEY")
+        .withhold_env("OPENAI_API_KEY", "ZUKE_BUILD_APP_ID", "ZUKE_BUILD_APP_KEY")
     )
     if key is not None:
         s = s.api_key(key)

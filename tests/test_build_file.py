@@ -399,7 +399,10 @@ async def test_review_base_fetches_main_and_the_review_calls_the_reviewers(
             }
         ],
     ]
-    assert setters[4] == ["withholdEnv", ["ZUKE_BUILD_APP_ID", "ZUKE_BUILD_APP_KEY"]]
+    assert setters[4] == [
+        "withholdEnv",
+        ["OPENAI_API_KEY", "ZUKE_BUILD_APP_ID", "ZUKE_BUILD_APP_KEY"],
+    ]
     assert setters[5] == ["apiKey", ["sk-ant-oat"]]
     assert setters[7] == ["diff", [{"configure": [["base", ["origin/main"]]]}]]
     assert setters[12] == ["failWhen", [{"configure": [["scoreAbove", [5]]]}]]
