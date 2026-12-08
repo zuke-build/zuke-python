@@ -382,11 +382,17 @@ async def test_review_base_fetches_main_and_the_review_calls_the_reviewers(
         "conventionsFile",
         "verify",
         "discussion",
+        "approve",
         "failWhen",
         "onError",
         "fileContext",
     ]
     assert setters[0] == ["provider", ["claude-code"]]
+    assert setters[names.index("maxDiffTokens")] == ["maxDiffTokens", [60000]]
+    assert setters[names.index("approve")] == [
+        "approve",
+        [{"configure": [["requestChanges", []]]}],
+    ]
     assert setters[2] == [
         "fallback",
         [
@@ -405,7 +411,10 @@ async def test_review_base_fetches_main_and_the_review_calls_the_reviewers(
     ]
     assert setters[5] == ["apiKey", ["sk-ant-oat"]]
     assert setters[7] == ["diff", [{"configure": [["base", ["origin/main"]]]}]]
-    assert setters[12] == ["failWhen", [{"configure": [["scoreAbove", [5]]]}]]
+    assert setters[names.index("failWhen")] == [
+        "failWhen",
+        [{"configure": [["scoreAbove", [5]]]}],
+    ]
 
 
 async def test_the_review_leaves_the_key_out_when_the_parameter_is_unset() -> None:
