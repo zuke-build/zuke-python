@@ -382,12 +382,18 @@ async def test_review_base_fetches_main_and_the_review_calls_the_reviewers(
         "conventionsFile",
         "verify",
         "discussion",
+        "approve",
         "failWhen",
         "onError",
         "fileContext",
     ]
-    assert setters[0] == ["provider", ["claude-code"]]
-    assert setters[2] == [
+    assert setters[names.index("provider")] == ["provider", ["claude-code"]]
+    assert setters[names.index("maxDiffTokens")] == ["maxDiffTokens", [60000]]
+    assert setters[names.index("approve")] == [
+        "approve",
+        [{"configure": [["requestChanges", []]]}],
+    ]
+    assert setters[names.index("fallback")] == [
         "fallback",
         [
             {
@@ -399,13 +405,19 @@ async def test_review_base_fetches_main_and_the_review_calls_the_reviewers(
             }
         ],
     ]
-    assert setters[4] == [
+    assert setters[names.index("withholdEnv")] == [
         "withholdEnv",
         ["OPENAI_API_KEY", "GITHUB_TOKEN", "ZUKE_BUILD_APP_ID", "ZUKE_BUILD_APP_KEY"],
     ]
-    assert setters[5] == ["apiKey", ["sk-ant-oat"]]
-    assert setters[7] == ["diff", [{"configure": [["base", ["origin/main"]]]}]]
-    assert setters[12] == ["failWhen", [{"configure": [["scoreAbove", [5]]]}]]
+    assert setters[names.index("apiKey")] == ["apiKey", ["sk-ant-oat"]]
+    assert setters[names.index("diff")] == [
+        "diff",
+        [{"configure": [["base", ["origin/main"]]]}],
+    ]
+    assert setters[names.index("failWhen")] == [
+        "failWhen",
+        [{"configure": [["scoreAbove", [5]]]}],
+    ]
 
 
 async def test_the_review_leaves_the_key_out_when_the_parameter_is_unset() -> None:
@@ -425,8 +437,9 @@ async def test_the_review_leaves_the_key_out_when_the_parameter_is_unset() -> No
     assert is_list(security) and is_list(security[1]) and is_record(security[1][0])
     setters = security[1][0]["configure"]
     assert is_list(setters)
-    assert "apiKey" not in [call[0] for call in setters if is_list(call)]
-    fallback = setters[2]
+    names = [call[0] for call in setters if is_list(call)]
+    assert "apiKey" not in names
+    fallback = setters[names.index("fallback")]
     assert fallback == [
         "fallback",
         [{"configure": [["provider", ["openai"]], ["model", ["gpt-6.1-sol"]]]}],

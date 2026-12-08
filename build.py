@@ -323,6 +323,10 @@ def reviewer(s: Reviewer, token: str | None) -> Reviewer:
     earlier assessments and their finding ids stay on the thread, and a
     maintainer contests a finding by replying with its id quoted. They post
     with ``token`` when there is one, and with ``GITHUB_TOKEN`` otherwise.
+    The review also decides: it approves a clean pull request, which is the
+    one approval ``main`` requires, and requests changes while a finding is
+    open. A diff over the token cap is truncated and never approves, so the
+    cap is set to fit a large pull request whole.
     """
     key = Zuke.claude_code_token.value
     s = (
@@ -339,10 +343,11 @@ def reviewer(s: Reviewer, token: str | None) -> Reviewer:
     return (
         s.comment("append")
         .diff(lambda d: d.base(REVIEW_BASE))
-        .max_diff_tokens(20000)
+        .max_diff_tokens(60000)
         .conventions_file("AGENTS.md")
         .verify()
         .discussion(lambda d: d.threads().commands("@zuke-build"))
+        .approve(lambda a: a.request_changes())
         .fail_when(lambda g: g.score_above(5))
         .on_error("warn")
     )
