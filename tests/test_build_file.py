@@ -437,7 +437,8 @@ async def test_the_review_leaves_the_key_out_when_the_parameter_is_unset() -> No
     assert is_list(security) and is_list(security[1]) and is_record(security[1][0])
     setters = security[1][0]["configure"]
     assert is_list(setters)
-    assert "apiKey" not in [call[0] for call in setters if is_list(call)]
+    names = [call[0] for call in setters if is_list(call)]
+    assert "apiKey" not in names
     fallback = setters[names.index("fallback")]
     assert fallback == [
         "fallback",
