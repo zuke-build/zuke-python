@@ -8,7 +8,7 @@
 #   ./zuke <target>      # run one target and its prerequisites
 #   ./zuke --list        # list every target
 #
-# Runs zuke 2.16.1, which carries the engine and every tool wrapper, so
+# Runs zuke 2.17.0, which carries the engine and every tool wrapper, so
 # this project needs nothing installed but its own SDK's tools. On first use
 # it downloads that release, checksum-verified, into ZUKE_INSTALL.
 #
@@ -22,19 +22,19 @@ dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$dir"
 
 # The pinned release, and the SHA-256 of each platform's archive, from the
-# SHA256SUMS of https://github.com/zuke-build/zuke/releases/download/cli-v2.16.1.
+# SHA256SUMS of https://github.com/zuke-build/zuke/releases/download/cli-v2.17.0.
 # Moved by `zuke upgrade --engine`, which rewrites this file; never hand-edit.
-ZUKE_VERSION="2.16.1"
+ZUKE_VERSION="2.17.0"
 zuke_checksum_for() {
   case "$1" in
     aarch64-apple-darwin)
-      echo "6ebe1c7559eacdca5ef2512461d94a43cd8d2032dee3695c2ab3941a6f5cb21d" ;;
+      echo "a56cb37520c822332d7a8619e97a2c0f8b3fa5a6da83dc67f935cc3dfb0f8b1d" ;;
     x86_64-apple-darwin)
-      echo "49d6f57282fee100b79d98d98f48f431c8f2ad514dcce3e5727b7ec10a0d8a0b" ;;
+      echo "1cfcef0c21cc4b14d188c6003ee2a34c1f5d06d1b98d3659b8ebbbe227c9ba42" ;;
     aarch64-unknown-linux-gnu)
-      echo "39a7313ff1e5daf463d4b2b092372e1623f78d890d233f3623f56c409c6f39ba" ;;
+      echo "725a6b1281be0ccd7e2e4fb8d2e6f269a5a9d15b04c6a99a67c45eba6a984d77" ;;
     x86_64-unknown-linux-gnu)
-      echo "a97de03414db1483d767d0c5e52a03d71eb24d8a46e406e90706dbe7db120b24" ;;
+      echo "089fb797f9560c8b9785a7c371630e15dc6708a69a230245cf17b7b69b104d59" ;;
     *)
       return 1 ;;
   esac
