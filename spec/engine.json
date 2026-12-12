@@ -1,5 +1,5 @@
 {
-  "tag": "cli-v2.17.0",
+  "tag": "cli-v2.17.1",
   "engine": "1.11.1",
   "versions": {
     "deno": "1.7.0",
