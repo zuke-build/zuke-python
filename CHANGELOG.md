@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.11.0](https://github.com/zuke-build/zuke-python/compare/zuke-v1.10.1...zuke-v1.11.0) (2026-12-12)
+
+
+### Features
+
+* sync with the engine at cli-v2.18.0 ([#120](https://github.com/zuke-build/zuke-python/issues/120)) ([111c67c](https://github.com/zuke-build/zuke-python/commit/111c67c25816350b0bc56b0dd5496fbc048ec389))
+
+
+### Bug Fixes
+
+* sync with the engine at cli-v2.16.1 ([#113](https://github.com/zuke-build/zuke-python/issues/113)) ([1beb3f2](https://github.com/zuke-build/zuke-python/commit/1beb3f2dc54e1e58c1daf0088706ed0d3c1f81f2))
+* sync with the engine at cli-v2.17.0 ([#116](https://github.com/zuke-build/zuke-python/issues/116)) ([a739ef2](https://github.com/zuke-build/zuke-python/commit/a739ef28f9ec8f5338163c220308086dae3cf02f))
+* sync with the engine at cli-v2.17.1 ([#118](https://github.com/zuke-build/zuke-python/issues/118)) ([32c9be4](https://github.com/zuke-build/zuke-python/commit/32c9be47c708ec0277091e9341511208e8eabdb8))
+
 ## [1.10.1](https://github.com/zuke-build/zuke-python/compare/zuke-v1.10.0...zuke-v1.10.1) (2026-12-10)
 
 
