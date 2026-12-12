@@ -8,7 +8,7 @@
 #   .\zuke.ps1 <target>      # run one target and its prerequisites
 #   .\zuke.ps1 --list        # list every target
 #
-# Runs zuke 2.17.0, which carries the engine and every tool wrapper, so
+# Runs zuke 2.17.1, which carries the engine and every tool wrapper, so
 # this project needs nothing installed but its own SDK's tools. On first use
 # it downloads that release, checksum-verified, into ZUKE_INSTALL.
 #
@@ -23,10 +23,10 @@ $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $dir
 
 # The pinned release, and the SHA-256 of its Windows archive, from the
-# SHA256SUMS of https://github.com/zuke-build/zuke/releases/download/cli-v2.17.0.
+# SHA256SUMS of https://github.com/zuke-build/zuke/releases/download/cli-v2.17.1.
 # Moved by `zuke upgrade --engine`, which rewrites this file; never hand-edit.
-$ZukeVersion = "2.17.0"
-$ZukeSha256 = "ce4b1fe8e8c854e7cd672caa703bbb32c60557894cb849e0fe116514fc4b4c47"
+$ZukeVersion = "2.17.1"
+$ZukeSha256 = "8f5e260b14b11234580eb3bc94d8d307b6f1efe78fa3074298a91f76e0cca632"
 
 if ($PSVersionTable.PSEdition -eq "Core" -and -not $IsWindows) {
   throw "zuke: zuke.ps1 runs the Windows release; on this OS run ./zuke instead."
