@@ -8,7 +8,7 @@
 #   .\zuke.ps1 <target>      # run one target and its prerequisites
 #   .\zuke.ps1 --list        # list every target
 #
-# Runs zuke 2.18.1, which carries the engine and every tool wrapper, so
+# Runs zuke 2.19.0, which carries the engine and every tool wrapper, so
 # this project needs nothing installed but its own SDK's tools. On first use
 # it downloads that release, checksum-verified, into ZUKE_INSTALL.
 #
@@ -23,10 +23,10 @@ $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $dir
 
 # The pinned release, and the SHA-256 of its Windows archive, from the
-# SHA256SUMS of https://github.com/zuke-build/zuke/releases/download/cli-v2.18.1.
+# SHA256SUMS of https://github.com/zuke-build/zuke/releases/download/cli-v2.19.0.
 # Moved by `zuke upgrade --engine`, which rewrites this file; never hand-edit.
-$ZukeVersion = "2.18.1"
-$ZukeSha256 = "dc5f765e65c27af9f79bee34e63d9c48369eee40a762fdefe5d6acf8674c94d0"
+$ZukeVersion = "2.19.0"
+$ZukeSha256 = "b0c7a08bdc5cb0948a1a497c64161efb2d99e7b5b6c12bf83631530993a9206f"
 
 if ($PSVersionTable.PSEdition -eq "Core" -and -not $IsWindows) {
   throw "zuke: zuke.ps1 runs the Windows release; on this OS run ./zuke instead."
@@ -35,7 +35,7 @@ $install = if ($env:ZUKE_INSTALL) { $env:ZUKE_INSTALL } else { Join-Path $HOME "
 $zuke = Join-Path $install "releases\$ZukeVersion\zuke.exe"
 
 if (-not (Test-Path $zuke)) {
-  Write-Host "zuke: zuke $ZukeVersion is not here yet - downloading it..."
+  [Console]::Error.WriteLine("zuke: zuke $ZukeVersion is not here yet - downloading it...")
   # Arm64 Windows runs the x64 release under emulation; nothing else is built.
   $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
   if ($arch -ne "X64" -and $arch -ne "Arm64") {
@@ -62,7 +62,7 @@ if (-not (Test-Path $zuke)) {
           throw "zuke: failed to download $downloadUrl after $maxAttempts attempts: $_"
         }
         $delay = $attempt * 3
-        Write-Host "zuke: download failed (attempt $attempt/$maxAttempts); retrying in ${delay}s..."
+        [Console]::Error.WriteLine("zuke: download failed (attempt $attempt/$maxAttempts); retrying in ${delay}s...")
         Start-Sleep -Seconds $delay
       }
     }
