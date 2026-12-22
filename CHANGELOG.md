@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.0](https://github.com/zuke-build/zuke-python/compare/zuke-v1.12.1...zuke-v1.13.0) (2026-12-22)
+
+
+### Features
+
+* sync with the engine at cli-v2.21.1 ([#137](https://github.com/zuke-build/zuke-python/issues/137)) ([26c8bea](https://github.com/zuke-build/zuke-python/commit/26c8beaa63640ccf57f5b49806a680e20e835c93))
+
 ## [1.12.1](https://github.com/zuke-build/zuke-python/compare/zuke-v1.12.0...zuke-v1.12.1) (2026-12-18)
 
 
