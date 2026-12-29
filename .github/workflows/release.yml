@@ -20,13 +20,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Harden and check out with Zuke
-        uses: zuke-build/zuke@56412809d64582a6eaf4722ba54a35785a9808f6 # v1.0.13
+        uses: zuke-build/zuke@bad66f6647ef479c775073b61251981337edbfb7 # v1.0.14
         with:
           egress-policy: audit
           persist-credentials: "false"
       - name: Maintain the release PR and cut the release
         id: release
-        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           config-file: .release-please-config.json
           manifest-file: .release-please-manifest.json
